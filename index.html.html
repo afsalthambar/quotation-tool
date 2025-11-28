@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wudado Furniture - Quotation</title>
+    <style>
+        :root {
+            /* Wudado Brand Brown */
+            --brand-color: #654321; 
+            --brand-light: #f4f1ea;
+            --border-color: #ddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+            -webkit-print-color-adjust: exact;
+        }
+
+        /* The A4 Paper Container */
+        .invoice-box {
+            max-width: 210mm; /* A4 Width */
+            margin: auto;
+            padding: 10mm; /* Standard margin */
+            border: 1px solid #ccc;
+            background-color: white;
+            min-height: 297mm; /* A4 Height */
+            box-sizing: border-box;
+            position: relative;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        /* Header Layout */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--brand-color);
+            padding-bottom: 15px;
+        }
+
+        .logo-section img {
+            max-width: 140px;
+            height: auto;
+        }
+
+        .company-details {
+            text-align: right;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .company-details h2 {
+            margin: 0 0 5px 0;
+            color: var(--brand-color);
+            font-size: 1.6em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .company-details p {
+            margin: 0;
+        }
+
+        /* Quotation Info & Client Info */
+        .info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .client-input, .quote-meta {
+            width: 48%;
+        }
+
+        .client-input input, .quote-meta input {
+            width: 100%;
+            padding: 6px;
+            margin-bottom: 3px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 1em;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: var(--brand-color);
+            margin-bottom: 5px;
+            border-bottom: 1px solid #eee;
+            text-transform: uppercase;
+            font-size: 0.85em;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        th {
+            background-color: var(--brand-color);
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 5px 8px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        /* Input fields inside table */
+        td input {
+            width: 100%;
+            padding: 4px;
+            border: 1px solid transparent; 
+            background: transparent;
+            font-family: inherit;
+            font-size: 1em;
+        }
+
+        td input:hover, td input:focus {
+            border: 1px solid #ccc;
+            background: white;
+        }
+
+        /* Column Widths */
+        .col-sl { width: 5%; text-align: center; }
+        .col-desc { width: 45%; }
+        .col-qty { width: 10%; text-align: center; }
+        .col-price { width: 20%; text-align: right; }
+        .col-total { width: 20%; text-align: right; font-weight: bold; }
+        
+        .remove-btn {
+            color: #cc0000;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            padding: 0 5px;
+        }
+
+        /* Add Item Button in Table */
+        .add-row-btn {
+            width: 100%;
+            padding: 8px;
+            background-color: #f4f1ea;
+            border: 1px dashed var(--brand-color);
+            color: var(--brand-color);
+            cursor: pointer;
+            font-weight: bold;
+            text-align: left;
+        }
+        .add-row-btn:hover {
+            background-color: #eaddcf;
+        }
+
+        /* Totals Section */
+        .totals-section {
+            float: right;
+            width: 45%;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .grand-total {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--brand-color);
+            border-top: 2px solid var(--brand-color);
+            margin-top: 5px;
+            padding-top: 5px;
+        }
+
+        /* Terms & Conditions */
+        .terms-section {
+            clear: both;
+            margin-top: 30px; 
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+            font-size: 0.85em;
+            page-break-inside: avoid;
+        }
+
+        textarea.terms-box {
+            width: 100%;
+            height: 70px;
+            border: none;
+            font-family: inherit;
+            resize: none;
+            color: #555;
+            background: transparent;
+        }
+
+        /* Signatures */
+        .signatures {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .sig-block {
+            text-align: center;
+            width: 200px;
+        }
+        .sig-line {
+            border-top: 1px solid #333;
+            margin-top: 30px;
+            padding-top: 5px;
+            font-size: 0.85em;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #e9e9e9;
+            border-radius: 8px;
+            max-width: 210mm;
+            margin: 0 auto 20px auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 5px;
+            border: none;
+            color: white;
+        }
+
+        .btn-print { background-color: var(--brand-color); }
+        .btn-save { background-color: #2196F3; }
+        .btn-load { background-color: #FF9800; }
+        .btn-clear { background-color: #f44336; }
+
+        /* Print Specific Styles */
+        @media print {
+            body { 
+                background: none; 
+                padding: 0;
+                margin: 0;
+            }
+            .invoice-box {
+                box-shadow: none;
+                border: none;
+                width: 100%;
+                max-width: 100%;
+                margin: 0;
+                padding: 0 10mm; 
+                min-height: auto;
+            }
+            .control-panel, .remove-btn, .add-row-tr {
+                display: none !important;
+            }
+            input, textarea {
+                border: none !important;
+                background: transparent !important;
+                resize: none;
+            }
+            input[type="text"], input[type="number"], input[type="date"] {
+                padding: 0;
+            }
+            th {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            #taxRate, #discountAmt {
+                text-align: right;
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="control-panel">
+        <button class="btn btn-print" onclick="window.print()">🖨️ Print Quote</button>
+        <button class="btn btn-save" onclick="saveToFile()">💾 Save Backup</button>
+        <button class="btn btn-load" onclick="document.getElementById('fileInput').click()">📂 Load Backup</button>
+        <button class="btn btn-clear" onclick="clearData()">❌ New/Clear</button>
+        <input type="file" id="fileInput" style="display: none;" onchange="loadFromFile(this)">
+    </div>
+
+    <div class="invoice-box">
+        <header>
+            <div class="logo-section">
+                <img src="wudado_logo.png" alt="Wudado Logo" onerror="this.style.display='none'; document.getElementById('alt-logo').style.display='block';">
+                <div id="alt-logo" style="display:none; color:#654321; font-weight:bold; border: 2px solid #654321; padding: 10px; text-align:center; width: 100px; border-radius: 50%;">
+                    WUDADO<br>LOGO
+                </div>
+            </div>
+            <div class="company-details">
+                <h2>WUDADO FURNITURE</h2>
+                <p>Kottala, Nilambur-Thiruvali Road</p>
+                <p>Malappuram Dist, Kerala</p>
+                <p><strong>+91 9447 917 111</strong></p>
+            </div>
+        </header>
+
+        <div class="info-section">
+            <div class="client-input">
+                <div class="section-title">Bill To:</div>
+                <input type="text" id="clientName" placeholder="Client Name" oninput="autoSave()">
+                <input type="text" id="clientAddr" placeholder="Address" oninput="autoSave()">
+                <input type="text" id="clientCity" placeholder="City / Contact No" oninput="autoSave()">
+            </div>
+            <div class="quote-meta">
+                <div class="section-title">Quotation Details:</div>
+                <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                    <span>Date:</span>
+                    <input type="date" id="datePicker" style="width: 60%; text-align:right;" oninput="autoSave()">
+                </div>
+                <div style="display:flex; justify-content: space-between; align-items: center;">
+                    <span>Quote No:</span>
+                    <input type="text" id="quoteNo" value="WUD-001" style="width: 60%; text-align:right;" oninput="autoSave()">
+                </div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-sl">#</th>
+                    <th class="col-desc">Description</th>
+                    <th class="col-qty">Qty</th>
+                    <th class="col-price">Unit Price</th>
+                    <th class="col-total">Total</th>
+                    <th style="width: 20px; background: transparent;" class="remove-btn"></th>
+                </tr>
+            </thead>
+            <tbody id="item-list">
+                </tbody>
+            <tfoot class="add-row-tr">
+                <tr>
+                    <td colspan="6" style="padding: 0;">
+                        <button class="add-row-btn" onclick="addNewRow()">+ Add New Item</button>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="totals-section">
+            <div class="total-row">
+                <span>Subtotal:</span>
+                <span id="subtotal">₹0.00</span>
+            </div>
+            
+            <div class="total-row" style="color: #d9534f;">
+                <span>Less: Discount (₹) <input type="number" id="discountAmt" value="0" style="width: 60px; text-align: right; border-bottom:1px solid #d9534f; color:#d9534f" oninput="calculateTotals(); autoSave();"></span>
+                <span id="discountDisplay">- ₹0.00</span>
+            </div>
+
+            <div class="total-row">
+                <span>Add: Tax / GST (%): <input type="number" id="taxRate" value="0" style="width: 40px; text-align: center; border-bottom:1px solid #ccc" oninput="calculateTotals(); autoSave();"></span>
+                <span id="taxAmount">₹0.00</span>
+            </div>
+            <div class="total-row grand-total">
+                <span>Grand Total:</span>
+                <span id="grandTotal">₹0.00</span>
+            </div>
+        </div>
+
+        <div class="terms-section">
+            <div class="section-title">Terms & Conditions</div>
+            <textarea id="termsText" class="terms-box" oninput="autoSave()">1. Quotation is valid for 30 days.
+2. 50% advance payment required to confirm order.
+3. Delivery charges are extra unless specified.
+4. Wood grain patterns may vary as teak is a natural product.</textarea>
+            
+            <div class="signatures">
+                <div class="sig-block">
+                    <div class="sig-line">Customer Signature</div>
+                </div>
+                <div class="sig-block">
+                    <div class="sig-line">Authorized Signatory</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rowCount = 0;
+
+        // --- 1. INITIALIZATION & AUTOLOAD ---
+        window.onload = function() {
+            // Check if there is saved data in browser memory
+            const savedData = localStorage.getItem('wudado_draft');
+            if (savedData) {
+                restoreData(JSON.parse(savedData));
+            } else {
+                // If no data, set date and 12 blank rows
+                document.getElementById('datePicker').valueAsDate = new Date();
+                for(let i=0; i<12; i++) addNewRow();
+            }
+        };
+
+        // --- 2. CORE TABLE FUNCTIONS ---
+
+        function addNewRow(desc='', qty='', price='') {
+            rowCount++;
+            const tbody = document.getElementById('item-list');
+            const row = document.createElement('tr');
+            
+            row.innerHTML = `
+                <td class="col-sl">${rowCount}</td>
+                <td><input type="text" class="input-desc" placeholder="" value="${desc}" oninput="autoSave()"></td>
+                <td class="col-qty"><input type="number" class="input-qty" placeholder="0" min="1" value="${qty}" oninput="calculateRow(this); autoSave();"></td>
+                <td class="col-price"><input type="number" class="input-price" placeholder="0.00" min="0" value="${price}" oninput="calculateRow(this); autoSave();"></td>
+                <td class="col-total">0.00</td>
+                <td style="text-align: center;" class="remove-btn"><button class="remove-btn" onclick="removeRow(this)">×</button></td>
+            `;
+            tbody.appendChild(row);
+            // Calculate initial total for this row if data exists
+            if(qty && price) calculateRow(row.querySelector('.input-qty'));
+        }
+
+        function removeRow(btn) {
+            const row = btn.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+            calculateTotals();
+            renumberRows();
+            autoSave();
+        }
+
+        function renumberRows() {
+            const rows = document.querySelectorAll('#item-list tr');
+            rowCount = 0;
+            rows.forEach(row => {
+                rowCount++;
+                row.querySelector('.col-sl').innerText = rowCount;
+            });
+        }
+
+        function calculateRow(input) {
+            const row = input.parentNode.parentNode;
+            const qty = parseFloat(row.querySelector('.input-qty').value) || 0;
+            const price = parseFloat(row.querySelector('.input-price').value) || 0;
+            const total = qty * price;
+            
+            row.querySelector('.col-total').innerText = total.toFixed(2);
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            const rows = document.querySelectorAll('#item-list tr');
+            let subtotal = 0;
+
+            rows.forEach(row => {
+                const val = parseFloat(row.querySelector('.col-total').innerText);
+                subtotal += isNaN(val) ? 0 : val;
+            });
+
+            const discountVal = parseFloat(document.getElementById('discountAmt').value) || 0;
+            let taxableAmount = subtotal - discountVal;
+            if(taxableAmount < 0) taxableAmount = 0;
+
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            const taxAmount = taxableAmount * (taxRate / 100);
+            const grandTotal = taxableAmount + taxAmount;
+
+            document.getElementById('subtotal').innerText = "₹" + subtotal.toFixed(2);
+            document.getElementById('discountDisplay').innerText = "- ₹" + discountVal.toFixed(2);
+            document.getElementById('taxAmount').innerText = "₹" + taxAmount.toFixed(2);
+            document.getElementById('grandTotal').innerText = "₹" + grandTotal.toFixed(2);
+        }
+
+        // --- 3. DATA SAVING LOGIC ---
+
+        function getDataObject() {
+            // Collect all inputs into a simple object
+            const rows = [];
+            document.querySelectorAll('#item-list tr').forEach(row => {
+                rows.push({
+                    desc: row.querySelector('.input-desc').value,
+                    qty: row.querySelector('.input-qty').value,
+                    price: row.querySelector('.input-price').value
+                });
+            });
+
+            return {
+                clientName: document.getElementById('clientName').value,
+                clientAddr: document.getElementById('clientAddr').value,
+                clientCity: document.getElementById('clientCity').value,
+                date: document.getElementById('datePicker').value,
+                quoteNo: document.getElementById('quoteNo').value,
+                discount: document.getElementById('discountAmt').value,
+                tax: document.getElementById('taxRate').value,
+                terms: document.getElementById('termsText').value,
+                items: rows
+            };
+        }
+
+        function restoreData(data) {
+            // Fill Fields
+            document.getElementById('clientName').value = data.clientName || '';
+            document.getElementById('clientAddr').value = data.clientAddr || '';
+            document.getElementById('clientCity').value = data.clientCity || '';
+            document.getElementById('datePicker').value = data.date || '';
+            document.getElementById('quoteNo').value = data.quoteNo || '';
+            document.getElementById('discountAmt').value = data.discount || 0;
+            document.getElementById('taxRate').value = data.tax || 0;
+            if(data.terms) document.getElementById('termsText').value = data.terms;
+
+            // Clear existing rows
+            document.getElementById('item-list').innerHTML = '';
+            rowCount = 0;
+
+            // Add rows from data
+            if (data.items && data.items.length > 0) {
+                data.items.forEach(item => {
+                    addNewRow(item.desc, item.qty, item.price);
+                });
+            } else {
+                for(let i=0; i<12; i++) addNewRow();
+            }
+            
+            calculateTotals();
+        }
+
+        // Save to Browser Memory (LocalStorage)
+        function autoSave() {
+            const data = getDataObject();
+            localStorage.setItem('wudado_draft', JSON.stringify(data));
+        }
+
+        // Clear Data
+        function clearData() {
+            if(confirm("Are you sure you want to clear all fields?")) {
+                localStorage.removeItem('wudado_draft');
+                location.reload(); // Reloads page fresh
+            }
+        }
+
+        // --- 4. FILE EXPORT / IMPORT ---
+
+        function saveToFile() {
+            const data = getDataObject();
+            const jsonString = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonString], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement("a");
+            link.href = url;
+            // Use Client Name for filename if available
+            const filename = data.clientName ? `Quote_${data.clientName}.json` : "Wudado_Quote_Backup.json";
+            link.download = filename;
+            link.click();
+        }
+
+        function loadFromFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    restoreData(data);
+                    autoSave(); // Save to local storage immediately
+                    alert("Backup loaded successfully!");
+                } catch (err) {
+                    alert("Error loading file. It might be corrupted.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+    </script>
+</body>
+</html>
